@@ -19,6 +19,10 @@ internal sealed class GameReader
     private int _missionInfoAttempts;
     private DateTime _nextMissionInfoAttempt;
 
+    // Sort des suspects et des civils, retenu par nom : le jeu en retire certains en pleine mission et ne réutilise pas leur nom.
+    private enum Fate { Arrested, Neutralized, Rescued }
+    private readonly Dictionary<string, Fate> _fates = [];
+
     // Bilan de fin, figé dès que le jeu a compté les derniers points.
     private static readonly TimeSpan ResultSettling = TimeSpan.FromSeconds(3);
     private (nint World, byte Match) _stage;
@@ -67,7 +71,11 @@ internal sealed class GameReader
         if (_unreal.IsA(state, "TrainingGS") || _unreal.IsA(state, "TutorialGS")) return snapshot with { Phase = GamePhase.Training };
 
         var match = _unreal.Value<byte>(state, "ReadyOrNotGameState.MatchState");
-        if (_stage != (world, match)) (_stage, _stageSince, _result) = ((world, match), DateTime.UtcNow, null);
+        if (_stage != (world, match))
+        {
+            (_stage, _stageSince, _result) = ((world, match), DateTime.UtcNow, null);
+            _fates.Clear();
+        }
         if (match == _leaving) return Leave(GamePhase.Loading);
 
         var phase = match == _playing ? GamePhase.Mission
@@ -78,7 +86,7 @@ internal sealed class GameReader
         snapshot = ReadMission(snapshot, world, state, gameMode, worldName) with { Phase = phase };
         return phase switch
         {
-            GamePhase.Mission => ReadProgress(snapshot, world, state, instance),
+            GamePhase.Mission => ReadProgress(snapshot, world, state, instance, hosting: gameMode != 0),
             GamePhase.MissionEnded => snapshot with { Elapsed = ReadElapsed(state), Result = ReadFinalResult(state) },
             _ => snapshot,
         };
@@ -152,18 +160,11 @@ internal sealed class GameReader
         return string.Join(' ', parts) is { Length: > 0 } name ? name : null;
     }
 
-    private GameSnapshot ReadProgress(GameSnapshot snapshot, nint world, nint state, nint instance)
+    private GameSnapshot ReadProgress(GameSnapshot snapshot, nint world, nint state, nint instance, bool hosting)
     {
-        int arrested = 0, neutralized = 0, rescued = 0;
-        foreach (var character in _unreal.Pointers(state, "ReadyOrNotGameState.AllReadyOrNotCharacters"))
-        {
-            var team = _unreal.Value<byte>(character, "ReadyOrNotCharacter.DefaultTeam");
-            if (team != _suspect && team != _civilian) continue;
-            var cuffed = _unreal.Flag(character, "ReadyOrNotCharacter.bArrestComplete");
-            if (team == _civilian) rescued += cuffed ? 1 : 0;
-            else if (cuffed) arrested++;
-            else if (IsNeutralized(character)) neutralized++;
-        }
+        // Chez un invité, un personnage lointain disparaît puis revient sous un autre nom : le retenir le compterait deux fois.
+        if (!hosting) _fates.Clear();
+        foreach (var character in _unreal.Pointers(state, "ReadyOrNotGameState.AllReadyOrNotCharacters")) RecordFate(character);
 
         var squad = _unreal.Pointers(state, "ReadyOrNotGameState.AllSWATCharacters");
         var objectives = _unreal.Pointers(state, "ReadyOrNotGameState.MissionObjectives")
@@ -184,9 +185,9 @@ internal sealed class GameReader
         {
             Paused = _unreal.Pointer(settings, "WorldSettings.PauserPlayerState") != 0,
             Elapsed = ReadElapsed(state),
-            SuspectsArrested = arrested,
-            SuspectsNeutralized = neutralized,
-            CiviliansRescued = rescued,
+            SuspectsArrested = CountFates(Fate.Arrested),
+            SuspectsNeutralized = CountFates(Fate.Neutralized),
+            CiviliansRescued = CountFates(Fate.Rescued),
             ObjectivesTotal = objectives.Count,
             ObjectivesDone = objectives.Count(o => o.Status == _objectiveDone),
             CurrentObjective = _unreal.Text(current, "Objective.ObjectiveName"),
@@ -197,6 +198,26 @@ internal sealed class GameReader
             Weapon = _unreal.Text(weapon, "BaseItem.ItemName"),
         };
     }
+
+    /// <summary>Un suspect neutralisé puis menotté compte comme arrêté ; mort une fois menotté, il le reste.</summary>
+    private void RecordFate(nint character)
+    {
+        var team = _unreal.Value<byte>(character, "ReadyOrNotCharacter.DefaultTeam");
+        var cuffed = _unreal.Flag(character, "ReadyOrNotCharacter.bArrestComplete");
+        Fate? fate = team == _civilian && cuffed ? Fate.Rescued
+            : team != _suspect ? null
+            : cuffed ? Fate.Arrested
+            : IsNeutralized(character) ? Fate.Neutralized
+            : null;
+
+        // Vérifié après coup : un personnage retiré pendant sa lecture aurait donné n'importe quoi.
+        if (fate is not { } known || !_unreal.IsA(character, "ReadyOrNotCharacter")) return;
+        var name = _unreal.NameOf(character);
+        if (known == Fate.Neutralized) _fates.TryAdd(name, known);
+        else _fates[name] = known;
+    }
+
+    private int CountFates(Fate fate) => _fates.Values.Count(f => f == fate);
 
     private byte HealthStatus(nint character) =>
         _unreal.Value<byte>(_unreal.Pointer(character, "ReadyOrNotCharacter.CharacterHealth"), "CharacterHealthComponent.HealthStatus");

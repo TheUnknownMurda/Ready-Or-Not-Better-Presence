@@ -70,7 +70,7 @@ Clic droit sur l'icône près de l'horloge > « Modifier la configuration », pu
 - L'app lit l'état de la partie dans la mémoire du jeu, en lecture seule, et le transmet au Discord ouvert sur le même PC. Elle ne se connecte pas à Internet.
 - Les données sont retrouvées par leur nom dans le moteur Unreal, donc les mises à jour ordinaires du jeu ne posent pas de problème.
 - Le nombre de suspects restants n'est volontairement pas affiché : le jeu le cache au joueur.
-- La difficulté n'apparaît pas quand un autre joueur héberge la partie : le jeu ne la transmet pas.
+- Quand un autre joueur héberge la partie, la difficulté n'apparaît pas, car le jeu ne la transmet pas, et le compteur peut oublier des suspects que le jeu a retirés.
 - Discord accepte 5 changements par tranche de 20 secondes ; au-delà, seul l'état le plus récent est envoyé.
 
 ## Compiler
