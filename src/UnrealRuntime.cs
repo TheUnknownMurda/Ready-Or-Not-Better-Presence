@@ -392,16 +392,32 @@ internal sealed class UnrealRuntime
     }
 
     /// <summary>
-    /// Lit un FText dans la langue du jeu : texte composé, sinon traduction, sinon texte d'origine.
-    /// Un texte issu d'une table de chaînes n'est disponible qu'en anglais.
+    /// Lit un FText en anglais, quelle que soit la langue du jeu : le texte d'origine y reste à côté de sa traduction.
+    /// Un texte composé qui ne se laisse pas recomposer garde la langue du jeu.
     /// </summary>
     private string? TextAt(nint address)
     {
         var data = _memory.Pointer(address);
         if (data == 0) return null;
-        var translation = _memory.Pointer(data + 0x38);
-        var tableEntry = _memory.Pointer(_memory.Pointer(data + 0x10) + 0x30);
-        var value = StringAt(data + 0x10) ?? StringAt(translation) ?? StringAt(data + 0x28) ?? StringAt(tableEntry + 0x10);
+        var value = StringAt(data + 0x10) is { } composed ? Recompose(data) ?? composed : OriginalText(data);
         return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    }
+
+    /// <summary>Texte d'origine, sinon entrée d'une table de chaînes.</summary>
+    private string? OriginalText(nint data) =>
+        StringAt(data + 0x28) ?? StringAt(_memory.Pointer(_memory.Pointer(data + 0x10) + 0x30) + 0x10);
+
+    /// <summary>Refait en anglais un texte composé d'un modèle et de valeurs, comme « Locate {0} Crystal Meth Labs ».</summary>
+    private string? Recompose(nint data)
+    {
+        const int valueSize = 0x30;
+        var text = OriginalText(_memory.Pointer(_memory.Pointer(data + 0x20) + 0x18));
+        var (values, count) = ArrayAt(data + 0x30);
+        for (var i = 0; text is not null && i < count; i++)
+        {
+            var value = _memory.Pointer(values + i * valueSize + 0x10);
+            if ((StringAt(value + 0x10) ?? OriginalText(value)) is { } word) text = text.Replace($"{{{i}}}", word);
+        }
+        return text is null || text.Contains('{') ? null : text;
     }
 }

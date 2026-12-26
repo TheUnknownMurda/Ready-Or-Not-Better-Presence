@@ -57,6 +57,7 @@ DeleteSettings=Supprimer aussi vos réglages (config.json) et le journal ?%n%nGa
 
 [Tasks]
 Name: "startup"; Description: "{cm:StartupTask}"
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 
 [InstallDelete]
 ; Fichiers .NET d'une version précédente
@@ -69,6 +70,7 @@ Source: "..\LICENSE"; DestDir: "{app}\licenses"; DestName: "LICENSE.txt"; Flags:
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#Exe}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#Exe}"; Tasks: desktopicon
 
 [Registry]
 ; La même valeur que « Démarrer avec Windows » dans le menu de l'icône (src\Program.cs)

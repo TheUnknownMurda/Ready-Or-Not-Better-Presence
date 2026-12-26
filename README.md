@@ -2,36 +2,38 @@
 
 **[⬇️ Télécharger l'installateur](https://github.com/TheUnknownMurda/Ready-Or-Not-Better-Presence/releases/latest/download/Ready-Or-Not-Better-Presence-Setup.exe)** · Windows 10/11 · Ready or Not (Steam)
 
-Montre sur ton profil Discord où tu en es dans **Ready or Not**, en direct : la mission, les suspects, les objectifs, ta santé, ton escouade et la note finale.
+Montre sur ton profil Discord où tu en es dans **Ready or Not**, en direct et en anglais : la mission, les suspects, les objectifs, ta santé, ton escouade et la note finale.
 
 Le jeu est **seulement lu** : aucun mod, rien d'injecté, aucun fichier du jeu modifié.
 
 ```
-Obsession Létale · Suspects barricadés
-2 arrêtés · 1 neutralisé
-10:21 écoulées
+A Lethal Obsession · Barricaded Suspects
+2 arrested · 1 neutralized
+10:21 elapsed
 ```
 
 ## Ce qui s'affiche
 
 | Situation | Ligne 1 | Ligne 2 |
 |---|---|---|
-| Menu principal | Dans le menu principal | |
-| Poste de police | Au poste de police | Prépare la prochaine mission / Salon public / Salon entre amis |
-| Mode Commandant | Mode Commandant (Ironman) | Au poste de police · 7 missions réussies |
-| Briefing | Merci. Revenez Vite · Suspects barricadés | Briefing et équipement |
-| En mission | Merci. Revenez Vite · Suspects barricadés | alterne entre les trois lignes ci-dessous |
-| Pause | Merci. Revenez Vite · Suspects barricadés | En pause |
-| Fin de mission | Merci. Revenez Vite · Mission accomplie | Note A · 2875/3070 pts |
+| Menu principal | In the main menu | |
+| Poste de police | At the police station | Preparing the next mission / Public lobby / Friends lobby |
+| Mode Commandant | Commander Mode (Ironman) | At the police station · 7 missions completed |
+| Briefing | Thank You, Come Again · Barricaded Suspects | Briefing and loadout |
+| En mission | Thank You, Come Again · Barricaded Suspects | alterne entre les trois lignes ci-dessous |
+| Pause | Thank You, Come Again · Barricaded Suspects | Paused |
+| Fin de mission | Thank You, Come Again · Mission complete | Grade A · 2875/3070 pts |
 
 En mission, la ligne 2 change toutes les 12 secondes, et revient à la première dès qu'il se passe quelque chose :
 
-- `2 arrêtés · 4 neutralisés · 3 civils sauvés`
-- `Objectifs 1/5 · Trouver Crystal Leighton`
-- `Santé 75 % · Escouade 5/5 · Supernova`
+- `2 arrested · 4 neutralized · 3 civilians rescued`
+- `Objectives 1/5 · Find Crystal Leighton`
+- `Health 75% · Squad 5/5 · Supernova`
 
 S'ajoutent le chrono de la mission, le lieu et la difficulté au survol du logo, et le nombre de joueurs en multijoueur.
-Les noms des missions, des objectifs et des armes suivent la langue du jeu ; le reste est en français.
+Tout reste en anglais même si le jeu est dans une autre langue, y compris les noms des missions, des objectifs et des armes.
+
+Un bouton « Get This Presence » mène à la page de téléchargement. Les autres le voient, pas toi.
 
 ## Installation
 
@@ -39,7 +41,7 @@ Les noms des missions, des objectifs et des armes suivent la langue du jeu ; le 
 2. **Lance-le.** Il n'est pas signé : si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis « Exécuter quand même ».
 3. **Lance le jeu** avec Discord ouvert (l'application de bureau, pas le navigateur).
 
-Rien d'autre à installer : .NET est inclus, et les droits d'administrateur ne sont pas nécessaires.
+Rien d'autre à installer : .NET est inclus, et les droits d'administrateur ne sont pas nécessaires. Une case de l'installateur ajoute une icône sur le Bureau.
 
 - **Mettre à jour :** lance l'installateur de la nouvelle version, tes réglages sont gardés.
 - **Désinstaller :** Paramètres Windows > Applications > Ready Or Not Better Presence.
@@ -63,7 +65,7 @@ Clic droit sur l'icône près de l'horloge > « Modifier la configuration », pu
 | Rien sur Discord | Discord doit être ouvert, avec le partage d'activité autorisé dans ses paramètres (Confidentialité des activités). |
 | Deux activités Ready or Not | Discord détecte aussi le jeu tout seul. Désactive sa détection dans Paramètres > Jeux enregistrés. |
 | L'app met du temps à démarrer la première fois | Un antivirus comme Avast peut analyser un programme inconnu pendant une minute. |
-| « En jeu », sans détails | Le jeu est lancé en administrateur, ou une mise à jour a changé son moteur. Le journal en donne la raison. |
+| « In game », sans détails | Le jeu est lancé en administrateur, ou une mise à jour a changé son moteur. Le journal en donne la raison. |
 
 ## Fonctionnement et limites
 

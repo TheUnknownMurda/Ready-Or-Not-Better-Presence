@@ -10,6 +10,7 @@ internal sealed class DiscordIpc(string clientId, string largeImage) : IDisposab
 {
     private enum Opcode { Handshake, Frame, Close, Ping, Pong }
 
+    private const string DownloadPage = "https://github.com/TheUnknownMurda/Ready-Or-Not-Better-Presence/releases/latest";
     private static readonly TimeSpan SendTimeout = TimeSpan.FromSeconds(3);
 
     private readonly string _partyId = Guid.NewGuid().ToString("N");
@@ -74,6 +75,7 @@ internal sealed class DiscordIpc(string clientId, string largeImage) : IDisposab
             ["type"] = 0,
             ["details"] = activity.Details,
             ["assets"] = new JsonObject { ["large_image"] = largeImage, ["large_text"] = activity.ImageText },
+            ["buttons"] = new JsonArray(new JsonObject { ["label"] = "Get This Presence", ["url"] = DownloadPage }),
             ["instance"] = false,
         };
         if (activity.State is not null) json["state"] = activity.State;
